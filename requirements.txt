@@ -1,0 +1,24 @@
+# Voice Deepfake Detector - Backend Dependencies
+# Install with: pip install -r requirements.txt
+# NOTE: TensorFlow requires Python 3.10–3.12.
+#       On Python 3.14 the CNN model will be disabled (graceful fallback).
+
+# Web Framework
+fastapi>=0.100.0
+uvicorn>=0.23.0
+python-multipart>=0.0.6
+
+# Audio Processing
+librosa>=0.10.0
+soundfile>=0.12.0
+numpy>=1.23.0
+
+# Machine Learning (Stacking Ensemble)
+scikit-learn>=1.3.0
+joblib>=1.3.0
+xgboost>=2.0.0
+lightgbm>=4.0.0
+
+# Hugging Face Model (Replaces CNN)
+transformers>=4.30.0
+torch>=2.0.0

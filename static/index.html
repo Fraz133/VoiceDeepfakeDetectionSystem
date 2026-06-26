@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuraGuard AI — Voice Deepfake Detector</title>
+    <meta name="description" content="Real-time AI-powered voice deepfake and spoofing detection using PyTorch CNN and HF Models.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- Ambient Background -->
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+    <div class="bg-orb bg-orb-3"></div>
+    <div class="grid-overlay"></div>
+
+    <div class="app-wrapper">
+
+        <!-- HEADER -->
+        <header class="header">
+            <div class="header-brand">
+                <div class="brand-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        <path d="M8 11l3 3 5-5"/>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1>AuraGuard AI</h1>
+                    <span class="brand-sub">Voice Authenticity Engine</span>
+                </div>
+            </div>
+
+            <div class="topbar-right">
+                <div class="status-chip" id="chip-stacking">
+                    <span class="chip-dot"></span> PyTorch CNN & HF Models
+                </div>
+                <div class="status-chip" id="chip-cnn">
+                    <span class="chip-dot"></span> Hugging Face Model
+                </div>
+            </div>
+            </div>
+        </header>
+
+        <!-- MAIN GRID -->
+        <main class="main-grid">
+
+            <!-- LEFT: INPUT PANEL -->
+            <section class="panel glass-card" id="input-panel">
+                <div class="panel-header">
+                    <h2>Audio Input</h2>
+                    <p class="panel-sub">Record your voice live or upload an audio file</p>
+                </div>
+
+                <!-- Tabs -->
+                <div class="tab-bar">
+                    <button class="tab active" data-tab="record" id="tab-record-btn">
+                        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12c0 3.87-3.13 7-7 7s-7-3.13-7-7"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                        Record
+                    </button>
+                    <button class="tab" data-tab="upload" id="tab-upload-btn">
+                        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+                        Upload
+                    </button>
+                </div>
+
+                <!-- RECORD TAB -->
+                <div class="tab-pane active" id="pane-record">
+                    <div class="viz-box">
+                        <canvas id="waveform-canvas"></canvas>
+                        <div class="viz-overlay" id="viz-hint">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="28" height="28" opacity="0.4"><circle cx="12" cy="12" r="3"/><path d="M19 12c0 3.87-3.13 7-7 7s-7-3.13-7-7"/></svg>
+                            <span>Click Record to start</span>
+                        </div>
+                        <div class="timer-badge" id="timer-badge">00:00</div>
+                    </div>
+                    <button class="record-btn" id="record-btn">
+                        <span class="record-btn-ring"></span>
+                        <svg class="rec-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="rec-svg-mic"><circle cx="12" cy="12" r="3"/><path d="M19 12c0 3.87-3.13 7-7 7s-7-3.13-7-7"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                        <svg class="rec-icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="rec-svg-stop"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+                        <span id="record-btn-label">Start Recording</span>
+                    </button>
+                </div>
+
+                <!-- UPLOAD TAB -->
+                <div class="tab-pane" id="pane-upload">
+                    <div class="drop-zone" id="drop-zone">
+                        <div class="drop-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="40" height="40"><path d="M9 18V12l-2 2"/><path d="M9 12l2 2"/><path d="M15 18V12"/><path d="M15 12l2 2"/><path d="M15 12l-2 2"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+                        </div>
+                        <p class="drop-title">Drop your audio file here</p>
+                        <p class="drop-hint">or <button class="browse-btn" id="browse-btn">browse files</button></p>
+                        <p class="drop-formats">WAV · MP3 · OGG · M4A · FLAC</p>
+                        <input type="file" id="file-input" accept="audio/*" hidden>
+                    </div>
+
+                    <div class="file-card hidden" id="file-card">
+                        <div class="file-card-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                        </div>
+                        <div class="file-card-info">
+                            <span class="file-card-name" id="file-card-name">–</span>
+                            <span class="file-card-size" id="file-card-size">0 MB</span>
+                        </div>
+                        <button class="file-card-remove" id="file-card-remove" title="Remove">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Preview -->
+                <div class="preview-row hidden" id="preview-row">
+                    <label class="preview-label">Preview</label>
+                    <audio id="audio-preview" controls></audio>
+                </div>
+
+                <!-- Analyze Button -->
+                <button class="analyze-btn" id="analyze-btn" disabled>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <span>Analyze Voice Identity</span>
+                </button>
+            </section>
+
+            <!-- RIGHT: RESULTS PANEL -->
+            <section class="panel glass-card" id="results-panel">
+
+                <!-- Idle State -->
+                <div class="idle-state" id="idle-state">
+                    <div class="idle-pulse">
+                        <div class="idle-ring idle-ring-1"></div>
+                        <div class="idle-ring idle-ring-2"></div>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="32" height="32">
+                            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                        </svg>
+                    </div>
+                    <h3>Awaiting Audio</h3>
+                    <p>Provide a voice sample to check its authenticity with our AI ensemble models.</p>
+                </div>
+
+                <!-- Loading State -->
+                <div class="loading-state hidden" id="loading-state">
+                    <div class="scan-orb">
+                        <div class="scan-ring"></div>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="30" height="30">
+                            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                        </svg>
+                    </div>
+                    <h3 class="loading-title">Deconstructing Voiceprint</h3>
+                    <p class="loading-sub">Extracting MFCCs · Spectral centroid · Chroma · ZCR</p>
+                    <div class="loading-dots">
+                        <span></span><span></span><span></span>
+                    </div>
+                </div>
+
+                <!-- Result State -->
+                <div class="result-state hidden" id="result-state">
+
+                    <!-- Verdict Banner -->
+                    <div class="verdict-banner" id="verdict-banner">
+                        <div class="verdict-icon" id="verdict-icon">
+                            <!-- icon injected by JS -->
+                        </div>
+                        <div class="verdict-text">
+                            <span class="verdict-label" id="verdict-label">–</span>
+                            <span class="verdict-sublabel" id="verdict-sublabel">–</span>
+                        </div>
+                    </div>
+
+                    <!-- Gauge + Stacking -->
+                    <div class="metrics-row">
+                        <!-- Confidence Gauge -->
+                        <div class="gauge-card">
+                            <svg class="gauge-svg" viewBox="0 0 120 120">
+                                <defs>
+                                    <linearGradient id="gauge-grad-real" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#34d399"/>
+                                        <stop offset="100%" stop-color="#059669"/>
+                                    </linearGradient>
+                                    <linearGradient id="gauge-grad-fake" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#f87171"/>
+                                        <stop offset="100%" stop-color="#dc2626"/>
+                                    </linearGradient>
+                                </defs>
+                                <circle class="gauge-track" cx="60" cy="60" r="50"/>
+                                <circle class="gauge-arc" cx="60" cy="60" r="50" id="gauge-arc"
+                                    style="stroke-dasharray:314; stroke-dashoffset:314;"/>
+                            </svg>
+                            <div class="gauge-center">
+                                <span class="gauge-pct" id="gauge-pct">0%</span>
+                                <span class="gauge-lbl">confidence</span>
+                            </div>
+                        </div>
+
+                        <!-- Feature Scores -->
+                        <div class="score-list">
+                            <div class="score-item">
+                                <div class="score-header">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><rect x="2" y="3" width="6" height="18" rx="1"/><rect x="9" y="8" width="6" height="13" rx="1"/><rect x="16" y="5" width="6" height="16" rx="1"/></svg>
+                                    <span>PyTorch CNN</span>
+                                    <span class="score-verdict" id="stacking-badge">REAL</span>
+                                </div>
+                                <div class="score-bar-bg">
+                                    <div class="score-bar-fill" id="stacking-bar"></div>
+                                </div>
+                                <div class="score-bar-label">
+                                    <span>MobileNetV3 + Mel Spectrogram</span>
+                                    <span id="stacking-conf-text">–</span>
+                                </div>
+                            </div>
+
+                            <div class="score-item">
+                                <div class="score-header">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                                    <span>MelodyMachine HF</span>
+                                    <span class="score-verdict" id="cnn-badge">–</span>
+                                </div>
+                                <div class="score-bar-bg">
+                                    <div class="score-bar-fill" id="cnn-bar"></div>
+                                </div>
+                                <div class="score-bar-label">
+                                    <span>Deepfake-audio-detection-V2</span>
+                                    <span id="cnn-conf-text">–</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- HF Offline Notice (shown when HF is missing) -->
+                    <div class="notice-box notice-warn hidden" id="tf-notice">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        <div>
+                            <strong>HF Model Offline:</strong> Hugging Face model failed to load. 
+                            Verdict is based solely on the PyTorch CNN.
+                        </div>
+                    </div>
+
+                    <!-- Re-analyze -->
+                    <button class="reanalyze-btn" id="reanalyze-btn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                        Analyze Another
+                    </button>
+                </div>
+
+            </section>
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="footer">
+            <span>AuraGuard AI — PyTorch CNN · 98.27% Validation Accuracy on 30,000 samples</span>
+            <span class="footer-sep">·</span>
+            <span>Hugging Face MelodyMachine V2 active</span>
+        </footer>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
